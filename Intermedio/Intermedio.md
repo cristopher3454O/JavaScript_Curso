@@ -44,6 +44,15 @@ Bienvenido a este repositorio de práctica y documentación del **Curso Intermed
   - [6. Proxies (`Proxy`)](#6-proxies-proxy)
 
 
+<!--Asincronia-->
+- [05 - Asynchronous Programming (Programación Asíncrona) en JavaScript](#05---asynchronous-programming-programación-asíncrona-en-javascript)
+  - [1. Código Síncrono vs. Event Loop (Bucle de Eventos)](#1-código-síncrono-vs-event-loop-bucle-de-eventos)
+  - [2. Callbacks y el Problema del Callback Hell](#2-callbacks-y-el-problema-del-callback-hell)
+  - [3. Promesas (`Promise`, `.then()` y `.catch()`)](#3-promesas-promise-then-y-catch)
+  - [4. Encadenamiento de Promesas](#4-encadenamiento-de-promesas)
+  - [5. `async` y `await`](#5-async-y-await)
+
+
 </details>
 
 
@@ -559,3 +568,134 @@ console.log(account.balance) // "Accediendo a: balance" -> 50
 
 - [Advanced Classes JavaScript](05-Clases-Avanzadas.js)
 - [Ejercicios Objetos y Clases Avanzados](06-Ejercicios-Clases-Avanzadas.js)
+
+
+## 05 - Asynchronous Programming (Programación Asíncrona) en JavaScript
+
+JavaScript es un lenguaje de un solo hilo (*single-threaded*), pero gracias a su modelo de concurrencia basado en el **Event Loop**, puede delegar tareas lentas (como temporizadores o peticiones de red) sin bloquear la ejecución del hilo principal.
+
+### 1. Código Síncrono vs. Event Loop (Bucle de Eventos)
+
+* **Código Síncrono**: Se ejecuta línea por línea en orden estricto (LIFO); una tarea pesada bloquea el hilo principal hasta terminar.
+* **Event Loop**: Coordina la ejecución asíncrona mediante cuatro componentes clave:
+  1. **Call Stack (Pila de ejecución)**: Ejecuta las funciones síncronas. Mientras tenga tareas, JavaScript no procesa nada más.
+  2. **Web APIs / APIs de Node.js**: Entorno externo al motor donde corren en segundo plano operaciones como `setTimeout` o peticiones `fetch`.
+  3. **Microtask Queue (Prioridad Alta)**: Cola donde esperan las tareas de **Promesas** (`.then()`, `.catch()`, `await`). Se vacía por completo antes que cualquier macrotarea.
+  4. **Task Queue (Prioridad Normal)**: Cola donde esperan los *callbacks* de temporizadores (`setTimeout`, `setInterval`) y eventos.
+
+**Flujo de ejecución**: Cuando el *Call Stack* queda vacío, el *Event Loop* revisa primero toda la **Microtask Queue** y luego toma una tarea de la **Task Queue** para subirla al *Call Stack* y ejecutarla.
+
+```javascript
+console.log("1. Síncrono: Inicio")
+
+// Va a la Task Queue (Prioridad Normal)
+setTimeout(() => {
+    console.log("4. Task Queue: setTimeout (0ms)")
+}, 0)
+
+// Va a la Microtask Queue (Prioridad Alta)
+Promise.resolve().then(() => {
+    console.log("3. Microtask Queue: Promesa resuelta")
+})
+
+console.log("2. Síncrono: Fin")
+```
+
+### 2. Callbacks y el Problema del Callback Hell
+
+Un **Callback** es una función que se entrega como argumento a otra para ejecutarse al finalizar una tarea (pueden ser **síncronos**, como en `array.map()`, o **asíncronos**, pasando por las colas del *Event Loop*). Cuando múltiples tareas asíncronas dependen unas de otras, generan un anidamiento difícil de mantener llamado **Callback Hell**.
+
+```javascript
+function step1(callback){
+    setTimeout(() => {
+        console.log("Paso 1 completado")
+        callback()
+    }, 1000)
+}
+
+function step2(callback){
+    setTimeout(() => {
+        console.log("Paso 2 completado")
+        callback()
+    }, 1000)
+}
+
+// Anidamiento de callbacks (Callback Hell)
+step1(() => {
+    step2(() => {
+        console.log("Todos los pasos completados")
+    })
+})
+```
+
+### 3. Promesas (`Promise`, `.then()` y `.catch()`)
+
+Una **Promesa** representa el resultado futuro de una operación asíncrona. Puede resolverse con éxito (`resolve`) o fallar (`reject`), manejando ambos escenarios mediante `.then()` y `.catch()`.
+
+```javascript
+const promise = new Promise((resolve, reject) => {
+    setTimeout(() => {
+        const ok = true
+        if (ok) {
+            resolve("Operación exitosa")
+        } else {
+            reject("Se ha producido un error")
+        }
+    }, 2000)
+})
+
+promise
+    .then(result => console.log(result))  // Si se cumple (resolve)
+    .catch(error => console.error(error)) // Si falla (reject)
+```
+
+### 4. Encadenamiento de Promesas
+
+Cuando una función retorna una promesa, podemos encadenar múltiples llamadas usando `.then()` de forma plana y secuencial, resolviendo el problema del *Callback Hell*.
+
+```javascript
+function stepPromise(step){
+    return new Promise(resolve => {
+        setTimeout(() => {
+            console.log(`Paso ${step} completado`)
+            resolve()
+        }, 1000)
+    })
+}
+
+stepPromise(1)
+    .then(() => stepPromise(2))
+    .then(() => stepPromise(3))
+    .then(() => console.log("Todos los pasos completados"))
+```
+
+### 5. `async` y `await`
+
+Son azúcar sintáctico sobre las promesas que permiten escribir código asíncrono con apariencia síncrona:
+
+* **`async`**: Declara una función asíncrona que siempre devuelve una promesa.
+* **`await`**: Pausa la ejecución dentro de la función `async` hasta que la promesa se resuelva.
+
+```javascript
+function wait(ms){
+    return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+async function process(){
+    console.log("Inicio del proceso")
+
+    await wait(2000)
+    console.log("Proceso después de 2 segundos")
+
+    await wait(1000)
+    console.log("Proceso después de 1 segundo")
+
+    console.log("Fin del proceso")
+}
+
+process()
+```
+
+### CODIGO
+
+- [Asincronia en JavaScript](07-Async.js)
