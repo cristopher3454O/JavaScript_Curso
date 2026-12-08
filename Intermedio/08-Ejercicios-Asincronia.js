@@ -1,17 +1,86 @@
 // 1. Crea una función para saludar que reciba un nombre y un callback. 
 //    El callback debe ejecutarse después de 2 segundos y mostrar en consola "Hola, [nombre]".
 
+function saludar ( name, callback){
+    setTimeout(() =>{
+        callback(name)
+    }, 2000)
+ 
+}
+saludar("Cristopher", (name) =>{
+    console.log(`holaa,  ${name}`)
+})
+
+
+
 // 2. Crea tres funciones task1(callback), task2(callback) y task3(callback). 
 //    Cada función debe tardar 1 segundo en ejecutarse y luego llamar al callback.
+
+
+function Tastk1(callback){
+    setTimeout(()=>{
+        console.log("Tarea 1")
+        callback()
+    },1000)
+}
+function Tastk2(callback){
+    setTimeout(()=>{
+        console.log("Tarea 2")
+        callback()
+    },1000)
+}
+function Tastk3(callback){
+    setTimeout(()=>{
+        console.log("Tarea 3")
+        callback()
+    },1000)
+}
+
+Tastk1(()=>{
+    Tastk2(()=>{
+        Tastk3(()=>{
+            console.log("Todo se ha completado !!")
+        })
+    })
+})
 
 // 3. Crea una función para verificar un número que retorne una Promesa. 
 //    Si el número es par, la promesa se resuelve con el mensaje "Número par". 
 //    Si el número es impar, la promesa se rechaza con el mensaje "Número impar".
 
-// 4. Crea tres funciones que devuelvan promesas:
-//    firstTask(): tarda 1s y muestra "Primera tarea completada".
-//    secondTask(): tarda 2s y muestra "Segunda tarea completada".
-//    thirdTask(): tarda 1.5s y muestra "Tercera tarea completada".
+function firstTask() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log("Primera tarea completada");
+      resolve();
+    }, 1000);
+  });
+}
+
+function secondTask() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log("Segunda tarea completada");
+      resolve();
+    }, 2000);
+  });
+}
+
+function thirdTask() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.log("Tercera tarea completada");
+      resolve();
+    }, 1500);
+  });
+}
+
+firstTask()
+  .then(secondTask)
+  .then(thirdTask)
+  .then(() => {
+    console.log("Todas las tareas completadas");
+  });
 
 // 5. Transforma el ejercicio anterior de Promesas en una función async/await llamada executeTasks().
 
