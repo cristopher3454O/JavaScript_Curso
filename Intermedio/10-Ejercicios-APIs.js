@@ -144,7 +144,6 @@ async function soloUnCambio() {
 soloUnCambio()
 // 7. Envía una solicitud DELETE a la API para borrar un recurso (por ejemplo, una publicación) y verifica la respuesta
 async function borrarConDelete() {
-    console.log("BORRAR CON DELETE")
     try {
         const response = await fetch("https://jsonplaceholder.typicode.com/posts/1",{
             method: "DELETE"
