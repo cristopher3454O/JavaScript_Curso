@@ -161,7 +161,24 @@ async function borrarConDelete() {
 }
 borrarConDelete()
 // 8. Crea una función que realice una solicitud GET (la que quieras) a OpenWeatherMap
+async function getOpen(city) {
+    const apiKey = "271f286125dd639cc8a36b3f231405c1"
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`
+    try {
+        const response = await fetch(url)
+        const data = await response.json()
 
-// 9. Utiliza la PokéAPI para obtener los datos de un Pokémon concreto, a continuación los detalles de la especie y, finalmente, la cadena evolutiva a partir de la especie
+        if(!response.ok){
+            console.log("Error https")
+            console.log(response.status)
+        }
+        console.log(data)
+        console.log(response.status)
+        
+    }catch (error){
+        console.log("Error", error)
+    }
 
-// 10. Utiliza una herramienta como Postman o Thunder Client para probar diferentes endpoint de una API
+    
+}
+getOpen("Madrid")
