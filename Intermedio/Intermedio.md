@@ -52,6 +52,15 @@ Bienvenido a este repositorio de práctica y documentación del **Curso Intermed
   - [4. Encadenamiento de Promesas](#4-encadenamiento-de-promesas)
   - [5. `async` y `await`](#5-async-y-await)
 
+<!--APIs-->
+- [06 - APIs & HTTP Requests (Consumo de APIs y Peticiones HTTP) en JavaScript](#06---apis--http-requests-consumo-de-apis-y-peticiones-http-en-javascript)
+  - [1. Fundamentos REST, Métodos HTTP y Códigos de Respuesta](#1-fundamentos-rest-métodos-http-y-códigos-de-respuesta)
+  - [2. Peticiones `GET` con `fetch` (Promesas y `async/await`)](#2-peticiones-get-con-fetch-promesas-y-asyncawait)
+  - [3. Envío y Actualización de Datos (`POST` y `PATCH`)](#3-envío-y-actualización-de-datos-post-y-patch)
+  - [4. Manejo de Errores HTTP (`response.ok`)](#4-manejo-de-errores-http-responseok)
+  - [5. Autenticación y Versionado de APIs](#5-autenticación-y-versionado-de-apis)
+
+
 
 </details>
 
@@ -699,3 +708,121 @@ process()
 ### CODIGO
 
 - [Asincronia en JavaScript](07-Async.js)
+
+## 06 - APIs & HTTP Requests (Consumo de APIs y Peticiones HTTP) en JavaScript
+
+Una **API REST** permite comunicar aplicaciones cliente con servidores mediante el protocolo **HTTP**, identificando recursos a través de **URLs** e intercambiando datos habitualmente en formato **JSON**. En JavaScript utilizamos la función nativa **`fetch()`** para realizar estas peticiones de forma asíncrona.
+
+### 1. Fundamentos REST, Métodos HTTP y Códigos de Respuesta
+
+#### Métodos HTTP (Verbos):
+* **`GET`**: Solicita y obtiene datos de un recurso sin modificarlo.
+* **`POST`**: Envía datos al servidor para crear un nuevo recurso.
+* **`PUT`**: Reemplaza por completo un recurso existente con los nuevos datos enviados.
+* **`PATCH`**: Actualiza parcialmente solo los campos especificados de un recurso.
+* **`DELETE`**: Elimina un recurso específico del servidor.
+* **`OPTIONS`**: Consulta qué métodos HTTP y opciones de comunicación admite el servidor para una URL.
+
+#### Códigos de Respuesta HTTP más comunes:
+* **`200 OK`**: La petición se procesó correctamente.
+* **`201 Created`**: El recurso se creó con éxito (habitual tras un `POST`).
+* **`400 Bad Request`**: La petición tiene sintaxis inválida o datos incorrectos.
+* **`404 Not Found`**: El recurso o ruta solicitada no existe en el servidor.
+* **`500 Internal Server Error`**: Ocurrió un fallo interno en el servidor.
+
+> **Herramientas de prueba**: Para probar *endpoints* antes de llevarlos a código se utilizan clientes como [Postman](https://postman.com "Postman"), [Thunder Client](https://thunderclient.com "Thunder Client") o Apidog.
+
+### 2. Peticiones `GET` con `fetch` (Promesas y `async/await`)
+
+Por defecto, `fetch(url)` realiza una petición `GET` y devuelve una promesa. La respuesta debe convertirse a objeto JavaScript mediante `.json()`.
+
+```javascript
+// Con Promesas (.then / .catch)
+fetch("https://jsonplaceholder.typicode.com/posts")
+    .then(response => response.json())
+    .then(data => console.log(data))
+    .catch(error => console.error("Error:", error))
+
+// Con async/await (Sintaxis recomendada)
+async function getPosts() {
+    try {
+        const response = await fetch("https://jsonplaceholder.typicode.com/posts")
+        const data = await response.json()
+        console.log(data)
+    } catch (error) {
+        console.error("Error:", error)
+    }
+}
+```
+
+### 3. Envío y Actualización de Datos (`POST` y `PATCH`)
+
+Para enviar datos al servidor, se pasa un objeto de configuración como segundo argumento a `fetch()`, indicando el `method`, las cabeceras (`headers`) para avisar que enviamos JSON, y el cuerpo (`body`) convertido a texto con `JSON.stringify()`.
+
+```javascript
+// POST: Crear un nuevo recurso
+async function createPost() {
+    const newPost = { userId: 1, title: "Nuevo Post", body: "Contenido del post" }
+
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newPost)
+    })
+    const data = await response.json()
+    console.log(data) // Devuelve el objeto creado con id: 101
+}
+
+// PATCH: Actualizar parcialmente un recurso existente
+async function partialPostUpdate() {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts/10", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "Título actualizado" })
+    })
+    const data = await response.json()
+    console.log(data)
+}
+```
+
+### 4. Manejo de Errores HTTP (`response.ok`)
+
+`fetch()` solo rechaza la promesa si ocurre un fallo de red (como perder conexión a internet), **no** cuando el servidor responde con códigos `404` o `500`. Por ello, es obligatorio validar `response.ok` manualmente.
+
+```javascript
+fetch("https://typicode.com")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Error HTTP: ${response.status}`) // Captura el 404
+        }
+        return response.json()
+    })
+    .catch(error => console.error(error.message))
+```
+
+### 5. Autenticación y Versionado de APIs
+
+* **API Key**: Clave única enviada como parámetro en la URL (`?appid=TU_API_KEY`) o en las cabeceras para identificar al cliente.
+* **Bearer Tokens / JWT (*JSON Web Tokens*)**: Tokens enviados en la cabecera `Authorization: Bearer <token>` para autorizar sesiones de usuario de forma segura.
+* **Versionado**: Se incluye la versión en la ruta (`/v1/`, `/v2/`) para evolucionar la API sin romper aplicaciones antiguas.
+
+```javascript
+// Ejemplo de consumo con API Key en parámetros de consulta (Query Params)
+async function getWeather(city) {
+    const apiKey = "TU_API_KEY"
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`
+
+    try {
+        const response = await fetch(url)
+        const data = await response.json()
+        console.log(data)
+    } catch (error) {
+        console.error("Error:", error)
+    }
+}
+```
+
+### CODIGO
+
+- [APIs and HTTP Requests JavaScript](09-Apis.js)
+- [Ejercicios APIs](10-Ejercicios-APIs.js)
